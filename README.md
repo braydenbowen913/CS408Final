@@ -1,6 +1,22 @@
-# Nexus — Checkpoint 3
+# Nexus — Checkpoint 4
 
-Ruby on Rails 7.2 personal productivity workspace for CS408. Checkpoint 3 adds private fitness tracking: exercises, workout create/edit/delete forms, sets/reps/weight, workout history, and exercise filtering. The Checkpoint 2 notes, organization, and search features remain available. Finances, goals, global workspace search, and uploads belong to later checkpoints.
+Ruby on Rails 7.2 personal productivity workspace for CS408. Checkpoint 4 adds private finance tracking: financial accounts, income and expenses, transaction categories, calculated balances, a finance dashboard, and category/date filters. Notes and fitness tracking from Checkpoints 2 and 3 remain available. Goals, charts, global workspace search, and uploads belong to later checkpoints.
+
+## Finance tracking (Checkpoint 4)
+
+Choose **Finances** in the header or **Track finances** on the dashboard:
+
+- `/finances`: total account balance, current-month income/expenses/net, account balances, and recent transactions.
+- `/financial_accounts`: create accounts with a name, type, and opening balance. View, edit, or delete accounts and view their recent transactions.
+- `/transactions`: create, view, edit, and delete income/expense transactions. Combine account/category filters with inclusive start/end dates; history is paginated at 20 transactions.
+- `/transaction_categories`: create, rename, and delete finance categories, separately from note categories.
+
+Amounts are in **USD**, with at most two decimal places. Current balance is calculated as **opening balance + income - expenses**. Negative opening balances represent debt. Editing or deleting a transaction, or moving it between accounts, immediately changes the calculated balances. Balances include all recorded dates; monthly summaries use the current calendar month.
+
+Deleting a category keeps its transactions as uncategorized. Deleting an account permanently removes its transactions, as explained beside its delete button. All finance routes require login and restrict records, assignments, and filters to the signed-in user.
+
+Run `bundle exec rails db:prepare` and restart Rails when upgrading an existing installation. The migration adds finance tables and preserves existing data. Startup and deployment scripts already prepare the database. See [Checkpoint 4 requirements, validation, and browser checklist](docs/checkpoint-4-deliverable.md).
+
 
 ## Fitness tracking (Checkpoint 3)
 
@@ -51,7 +67,7 @@ For an existing installation, install dependencies and run `bundle exec rails db
 
 The Checkpoint 2 tests cover note CRUD, invalid forms and retained drafts, owner-only access, forged assignments, HTML escaping, folder/category management, note preservation on group deletion, search/filter combinations, literal wildcards, and pagination.
 
-The Rails suite and migrations are validated using Ubuntu in WSL; native Windows Ruby encountered PostgreSQL extension loading problems. See the [Checkpoint 3 deliverable](docs/checkpoint-3-deliverable.md) for the current verification results. Browser testing and live EC2 verification should follow the deployment checklist.
+Checkpoint 4 was validated on Windows with Ruby 4.0.6 and PostgreSQL 16.4: 54 tests and 634 assertions passed, along with migration preservation and eager loading checks. See the [Checkpoint 4 deliverable](docs/checkpoint-4-deliverable.md) for details. Browser testing and live EC2 verification should follow the deployment checklist.
 
 ## Manual setup and tests
 

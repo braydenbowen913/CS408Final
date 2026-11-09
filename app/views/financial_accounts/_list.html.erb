@@ -1,0 +1,9 @@
+<% if @accounts.empty? %>
+  <p>No accounts yet. Create an account with its opening balance to begin.</p>
+<% else %>
+  <div class="table-responsive"><table class="table"><thead><tr><th>Account</th><th>Type</th><th class="text-end">Current balance (USD)</th></tr></thead><tbody>
+    <% @accounts.each do |account| %>
+      <tr><td class="text-break"><%= link_to account.name, account %></td><td><%= account.account_type.humanize %></td><td class="text-end"><%= number_to_currency(account.current_balance) %></td></tr>
+    <% end %>
+  </tbody></table></div>
+<% end %>

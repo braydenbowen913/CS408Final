@@ -1,0 +1,12 @@
+<% content_for :title, "Transaction" %>
+<h1 class="text-break"><%= @transaction.description %></h1>
+<%= render "finances/navigation" %>
+<dl>
+  <dt>Account</dt><dd><%= link_to @transaction.financial_account.name, @transaction.financial_account %></dd>
+  <dt>Category</dt><dd><%= @transaction.transaction_category&.name || "Uncategorized" %></dd>
+  <dt>Type</dt><dd><%= @transaction.transaction_type.humanize %></dd>
+  <dt>Amount (USD)</dt><dd><%= number_to_currency(@transaction.amount) %></dd>
+  <dt>Date</dt><dd><%= @transaction.transaction_date.iso8601 %></dd>
+</dl>
+<%= link_to "Edit transaction", edit_financial_transaction_path(@transaction), class: "btn btn-outline-primary" %>
+<details class="mt-4"><summary class="text-danger">Delete transaction</summary><p class="mt-3">Permanently delete this transaction and remove its effect on the account balance.</p><%= button_to "Permanently delete transaction", financial_transaction_path(@transaction), method: :delete, class: "btn btn-danger" %></details>

@@ -1,0 +1,17 @@
+<% content_for :title, @account.name %>
+<h1 class="text-break"><%= @account.name %></h1>
+<%= render "finances/navigation" %>
+<p><%= @account.account_type.humanize %></p>
+<p class="h3">Current balance: <%= number_to_currency(@account.current_balance) %></p>
+<p class="text-secondary">Opening balance: <%= number_to_currency(@account.opening_balance) %>. USD; includes all recorded transaction dates.</p>
+<div class="d-flex flex-wrap gap-3 my-4">
+  <%= link_to "Edit account", edit_financial_account_path(@account), class: "btn btn-outline-primary" %>
+  <%= link_to "New transaction", new_financial_transaction_path(financial_account_id: @account.id), class: "btn btn-primary" %>
+  <%= link_to "All account transactions", financial_transactions_path(financial_account_id: @account.id), class: "btn btn-outline-secondary" %>
+</div>
+<h2 class="h4">Latest 20 transactions</h2>
+<%= render "financial_transactions/list" %>
+<details class="mt-4"><summary class="text-danger">Delete account</summary>
+  <p class="mt-3">Permanently delete this account and all its transactions. This cannot be undone.</p>
+  <%= button_to "Permanently delete account and transactions", @account, method: :delete, class: "btn btn-danger" %>
+</details>

@@ -1,0 +1,9 @@
+<% if @transactions.empty? %>
+  <p>No transactions found.</p>
+<% else %>
+  <div class="table-responsive"><table class="table"><thead><tr><th>Date</th><th>Description</th><th>Account</th><th>Category</th><th>Type</th><th class="text-end">Amount (USD)</th></tr></thead><tbody>
+    <% @transactions.each do |transaction| %>
+      <tr><td><%= transaction.transaction_date.iso8601 %></td><td class="text-break"><%= link_to transaction.description, financial_transaction_path(transaction) %></td><td class="text-break"><%= link_to transaction.financial_account.name, transaction.financial_account %></td><td class="text-break"><%= transaction.transaction_category&.name || "Uncategorized" %></td><td><%= transaction.transaction_type.humanize %></td><td class="text-end"><%= transaction.transaction_type == "expense" ? "-" : "+" %><%= number_to_currency(transaction.amount) %></td></tr>
+    <% end %>
+  </tbody></table></div>
+<% end %>

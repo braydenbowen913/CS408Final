@@ -1,0 +1,26 @@
+<% content_for :title, "Transactions" %>
+<h1>Transactions</h1>
+<%= render "finances/navigation" %>
+<%= link_to "New transaction", new_financial_transaction_path, class: "btn btn-primary mb-4" %>
+<% if @filter_error %><p role="alert" class="alert alert-danger"><%= @filter_error %></p><% end %>
+<div class="card mb-4"><div class="card-body">
+  <%= form_with url: financial_transactions_path, method: :get, local: true do |form| %>
+    <div class="row g-3 align-items-end">
+      <div class="col-md-3"><%= form.label :financial_account_id, "Account", class: "form-label" %><%= form.collection_select :financial_account_id, @accounts, :id, :name, { include_blank: "All accounts", selected: @account&.id }, class: "form-select" %></div>
+      <div class="col-md-3"><%= form.label :transaction_category_id, "Category", class: "form-label" %><%= form.collection_select :transaction_category_id, @categories, :id, :name, { include_blank: "All categories", selected: @category&.id }, class: "form-select" %></div>
+      <div class="col-md-3"><%= form.label :from, "From (inclusive)", class: "form-label" %><%= form.date_field :from, value: params[:from], class: "form-control" %></div>
+      <div class="col-md-3"><%= form.label :to, "To (inclusive)", class: "form-label" %><%= form.date_field :to, value: params[:to], class: "form-control" %></div>
+    </div>
+    <div class="d-flex gap-3 mt-3"><%= form.submit "Filter", class: "btn btn-primary" %><%= link_to "Clear", financial_transactions_path, class: "btn btn-outline-secondary" %></div>
+  <% end %>
+</div></div>
+<p role="status"><%= pluralize(@total, "transaction") %></p>
+<%= render "list" %>
+<% if @page > 1 || @page * 20 < @total %>
+  <nav aria-label="Transaction pages" class="d-flex gap-3 mt-4">
+    <% filters = { financial_account_id: @account&.id, transaction_category_id: @category&.id, from: params[:from], to: params[:to] } %>
+    <% if @page > 1 %><%= link_to "Previous", financial_transactions_path(filters.merge(page: @page - 1)), class: "btn btn-outline-secondary" %><% end %>
+    <span class="align-self-center">Page <%= @page %></span>
+    <% if @page * 20 < @total %><%= link_to "Next", financial_transactions_path(filters.merge(page: @page + 1)), class: "btn btn-outline-secondary" %><% end %>
+  </nav>
+<% end %>

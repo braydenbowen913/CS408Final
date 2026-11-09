@@ -1,0 +1,18 @@
+<% content_for :title, "Finances" %>
+<h1>Finances</h1>
+<p class="text-secondary">Track your accounts, income, and spending. All amounts are in USD.</p>
+<%= render "finances/navigation" %>
+<div class="row g-3 mb-4">
+  <% { "Total balance" => @balance, "Income this month" => @income, "Expenses this month" => @expenses, "Net this month" => @income - @expenses }.each do |label, amount| %>
+    <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body"><h2 class="h6"><%= label %></h2><p class="h4 mb-0"><%= number_to_currency(amount) %></p></div></div></div>
+  <% end %>
+</div>
+<p class="text-secondary">Monthly totals use transaction dates in <%= Date.current.strftime("%B %Y") %>. Balances include all recorded transactions, including future dates.</p>
+<div class="d-flex flex-wrap gap-3 mb-4">
+  <%= link_to "New account", new_financial_account_path, class: "btn btn-outline-primary" %>
+  <%= link_to "New transaction", new_financial_transaction_path, class: "btn btn-primary" %>
+</div>
+<h2 class="h4">Accounts</h2>
+<%= render "financial_accounts/list" %>
+<h2 class="h4 mt-4">Recent transactions</h2>
+<%= render "financial_transactions/list" %>

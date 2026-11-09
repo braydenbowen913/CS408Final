@@ -1,4 +1,7 @@
 class User < ApplicationRecord
+  has_many :financial_transactions, dependent: :destroy
+  has_many :financial_accounts, dependent: :destroy
+  has_many :transaction_categories, dependent: :destroy
   has_many :workouts, dependent: :destroy
   has_many :exercises, dependent: :destroy
   has_many :notes, dependent: :destroy

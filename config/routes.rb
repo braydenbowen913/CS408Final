@@ -1,4 +1,8 @@
 Rails.application.routes.draw do
+  get '/finances', to: 'finances#show', as: :finances
+  resources :financial_accounts
+  resources :financial_transactions, path: 'transactions'
+  resources :transaction_categories, except: [:show, :new]
   resources :workouts
   resources :exercises, except: [:show, :new]
   resources :notes

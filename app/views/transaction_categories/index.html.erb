@@ -1,0 +1,14 @@
+<% content_for :title, "Transaction categories" %>
+<h1>Transaction categories</h1>
+<%= render "finances/navigation" %>
+<p>Organize income and expenses. Deleting a category keeps its transactions as uncategorized.</p>
+<div class="card mb-4"><div class="card-body"><h2 class="h5">New category</h2><%= render "form" %></div></div>
+<% if @categories.empty? %><p>No transaction categories yet.</p><% end %>
+<% @categories.each do |category| %>
+  <% next unless category.persisted? %>
+  <article class="card mb-3"><div class="card-body">
+    <h2 class="h5 text-break"><%= link_to category.name, financial_transactions_path(transaction_category_id: category.id) %></h2>
+    <%= link_to "Edit", edit_transaction_category_path(category), class: "btn btn-outline-primary" %>
+    <details class="mt-3"><summary>Delete category</summary><p>Its transactions will be kept.</p><%= button_to "Delete category", category, method: :delete, class: "btn btn-outline-danger" %></details>
+  </div></article>
+<% end %>

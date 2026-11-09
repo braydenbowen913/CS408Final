@@ -1,0 +1,5 @@
+<% content_for :title, "Financial accounts" %>
+<h1>Financial accounts</h1>
+<%= render "finances/navigation" %>
+<%= link_to "New account", new_financial_account_path, class: "btn btn-primary mb-4" %>
+<%= render "financial_accounts/list" %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_10_30_000000) do
+ActiveRecord::Schema[7.2].define(version: 2026_11_08_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -45,6 +45,17 @@ ActiveRecord::Schema[7.2].define(version: 2026_10_30_000000) do
     t.index ["user_id"], name: "index_exercises_on_user_id"
   end
 
+  create_table "financial_accounts", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.string "account_type", null: false
+    t.decimal "opening_balance", precision: 12, scale: 2, default: "0.0", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "name"], name: "index_financial_accounts_on_user_id_and_name", unique: true
+    t.index ["user_id"], name: "index_financial_accounts_on_user_id"
+  end
+
   create_table "folders", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "name", null: false
@@ -66,6 +77,33 @@ ActiveRecord::Schema[7.2].define(version: 2026_10_30_000000) do
     t.index ["folder_id"], name: "index_notes_on_folder_id"
     t.index ["user_id", "updated_at"], name: "index_notes_on_user_id_and_updated_at"
     t.index ["user_id"], name: "index_notes_on_user_id"
+  end
+
+  create_table "transaction_categories", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "name"], name: "index_transaction_categories_on_user_id_and_name", unique: true
+    t.index ["user_id"], name: "index_transaction_categories_on_user_id"
+  end
+
+  create_table "transactions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "financial_account_id", null: false
+    t.bigint "transaction_category_id"
+    t.string "description", null: false
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.string "transaction_type", null: false
+    t.date "transaction_date", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["financial_account_id"], name: "index_transactions_on_financial_account_id"
+    t.index ["transaction_category_id"], name: "index_transactions_on_transaction_category_id"
+    t.index ["user_id", "transaction_date"], name: "index_transactions_on_user_id_and_transaction_date"
+    t.index ["user_id"], name: "index_transactions_on_user_id"
+    t.check_constraint "amount > 0::numeric", name: "transactions_positive_amount"
+    t.check_constraint "transaction_type::text = ANY (ARRAY['income'::character varying, 'expense'::character varying]::text[])", name: "transactions_valid_type"
   end
 
   create_table "users", force: :cascade do |t|
@@ -102,10 +140,15 @@ ActiveRecord::Schema[7.2].define(version: 2026_10_30_000000) do
   add_foreign_key "categories", "users"
   add_foreign_key "exercise_sets", "workout_exercises"
   add_foreign_key "exercises", "users"
+  add_foreign_key "financial_accounts", "users"
   add_foreign_key "folders", "users"
   add_foreign_key "notes", "categories", on_delete: :nullify
   add_foreign_key "notes", "folders", on_delete: :nullify
   add_foreign_key "notes", "users"
+  add_foreign_key "transaction_categories", "users"
+  add_foreign_key "transactions", "financial_accounts"
+  add_foreign_key "transactions", "transaction_categories", on_delete: :nullify
+  add_foreign_key "transactions", "users"
   add_foreign_key "workout_exercises", "exercises"
   add_foreign_key "workout_exercises", "workouts"
   add_foreign_key "workouts", "users"

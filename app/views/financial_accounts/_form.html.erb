@@ -1,0 +1,10 @@
+<%= render "shared/form_errors", record: @account %>
+<%= form_with model: @account, local: true do |form| %>
+  <div class="mb-3"><%= form.label :name, class: "form-label" %><%= form.text_field :name, required: true, maxlength: 100, class: "form-control" %></div>
+  <div class="mb-3"><%= form.label :account_type, class: "form-label" %><%= form.select :account_type, FinancialAccount::ACCOUNT_TYPES.map { |type| [type.humanize, type] }, {}, class: "form-select" %></div>
+  <div class="mb-3"><%= form.label :opening_balance, "Opening balance (USD)", class: "form-label" %><%= form.number_field :opening_balance, step: "0.01", required: true, class: "form-control", aria: { describedby: "balance-help" } %>
+    <p id="balance-help" class="form-text">Balance before your recorded transactions. Current balance = opening balance + income - expenses. Enter debt as a negative balance. Editing this value adjusts the balance without creating a transaction.</p>
+  </div>
+  <%= form.submit "Save account", class: "btn btn-primary" %>
+  <%= link_to "Cancel", @account.persisted? ? financial_account_path(@account) : financial_accounts_path, class: "btn btn-outline-secondary" %>
+<% end %>
