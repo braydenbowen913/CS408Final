@@ -9,6 +9,7 @@ Bundler.require(*Rails.groups)
 module Nexus
   class Application < Rails::Application
     config.load_defaults 7.2
+    config.filter_parameters += [:starting_value, :current_value, :target_value, :unit, :deadline]
     config.filter_parameters += [:password, :password_confirmation, :title, :content, :name, :q, :notes, :description, :weight, :repetitions, :muscle_group, :amount, :opening_balance, :account_type]
     config.eager_load = ENV["RAILS_ENV"] == "production"
     config.secret_key_base = ENV.fetch("SECRET_KEY_BASE") {

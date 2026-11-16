@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  resources :goals
   get '/finances', to: 'finances#show', as: :finances
   resources :financial_accounts
   resources :financial_transactions, path: 'transactions'

@@ -1,0 +1,9 @@
+<% content_for :title, @goal.title %>
+<%= link_to "All goals", goals_path %>
+<article class="card mt-3"><div class="card-body p-4">
+  <p class="eyebrow"><%= @goal.category.humanize %></p><h1 class="text-break"><%= @goal.title %></h1>
+  <%= simple_format h(@goal.description) %>
+  <%= render "progress", goal: @goal %>
+  <%= link_to "Edit goal", edit_goal_path(@goal), class: "btn btn-primary mt-3" %>
+  <details class="mt-4"><summary class="text-danger">Delete goal</summary><p>This permanently removes this goal and its recorded progress.</p><%= button_to "Permanently delete goal", goal_path(@goal), method: :delete, class: "btn btn-outline-danger" %></details>
+</div></article>

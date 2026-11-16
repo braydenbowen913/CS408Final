@@ -1,0 +1,16 @@
+<%= render "shared/form_errors", record: @goal %>
+<%= form_with model: @goal, local: true do |form| %>
+  <div class="mb-3"><%= form.label :title, class: "form-label" %><%= form.text_field :title, required: true, maxlength: 200, class: "form-control" %></div>
+  <div class="mb-3"><%= form.label :description, class: "form-label" %><%= form.text_area :description, rows: 4, maxlength: 20000, class: "form-control" %></div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-6"><%= form.label :category, class: "form-label" %><%= form.select :category, Goal::CATEGORIES.map { |value| [value.humanize, value] }, {}, class: "form-select" %></div>
+    <div class="col-md-6"><%= form.label :unit, "Unit (e.g. USD, kg, chapters)", class: "form-label" %><%= form.text_field :unit, required: true, maxlength: 40, class: "form-control" %></div>
+    <% [:starting_value, :current_value, :target_value].each do |field| %>
+      <div class="col-md-4"><%= form.label field, class: "form-label" %><%= form.number_field field, step: "0.01", required: true, class: "form-control", aria: { describedby: "goal-help" } %></div>
+    <% end %>
+    <div class="col-md-6"><%= form.label :deadline, "Deadline (optional)", class: "form-label" %><%= form.date_field :deadline, class: "form-control" %></div>
+  </div>
+  <p id="goal-help" class="form-text">Update the current value manually. Progress measures the distance from starting value toward target, including decreasing goals. The target must differ from the start. Reaching the target completes the goal; moving back reopens it.</p>
+  <%= form.submit "Save goal", class: "btn btn-primary" %>
+  <%= link_to "Cancel", @goal.persisted? ? goal_path(@goal) : goals_path, class: "btn btn-outline-secondary" %>
+<% end %>

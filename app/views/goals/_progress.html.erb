@@ -1,0 +1,5 @@
+<p class="mb-2"><strong><%= goal.progress_percentage %>%</strong> · <%= goal.status %></p>
+<div class="progress mb-3" role="progressbar" aria-label="Goal progress" aria-valuenow="<%= goal.progress_percentage %>" aria-valuemin="0" aria-valuemax="100">
+  <div class="progress-bar <%= 'bg-success' if goal.reached_target? %>" style="width: <%= goal.progress_percentage %>%"></div>
+</div>
+<p class="small text-secondary mb-0"><%= goal.current_value.to_s("F") %> / <%= goal.target_value.to_s("F") %> <%= goal.unit %> · Started at <%= goal.starting_value.to_s("F") %><% if goal.deadline %> · Due <%= goal.deadline %><% end %></p>

@@ -1,6 +1,17 @@
-# Nexus — Checkpoint 4
+# Nexus — Checkpoint 5
 
-Ruby on Rails 7.2 personal productivity workspace for CS408. Checkpoint 4 adds private finance tracking: financial accounts, income and expenses, transaction categories, calculated balances, a finance dashboard, and category/date filters. Notes and fitness tracking from Checkpoints 2 and 3 remain available. Goals, charts, global workspace search, and uploads belong to later checkpoints.
+Ruby on Rails 7.2 personal productivity workspace for CS408. Checkpoint 5 adds private goals, progress calculations, integrated dashboard widgets, fitness and finance charts, and improved Bootstrap styling. Notes, fitness, and finance tracking from earlier checkpoints remain available. Global workspace search and uploads belong to later checkpoints.
+
+## Goals and integrated dashboard (Checkpoint 5)
+
+- `/goals`: create, view, edit, and delete measurable goals in fitness, financial, academic, or personal categories. Enter starting/current/target values, a unit, and an optional deadline. Values support two decimal places and increasing or decreasing targets. Update current values manually.
+- Progress measures distance from start toward target, bounded to 0–100%. Reaching or passing the target completes a goal; moving back reopens it. Incomplete goals past their deadline show **Overdue**.
+- `/dashboard`: recent notes, recent workouts and monthly workout count, current-month finance totals and total balance, and goal progress/completion summaries. Charts show eight weeks of workout frequency and six months of spending. Expand each chart's data table for exact values.
+- Goals, widgets, and chart data belong only to the signed-in user. Chart.js 4.4.8 is loaded from jsDelivr and requires browser internet access; data tables work without JavaScript or CDN access.
+
+Run `bundle exec rails db:prepare` and restart Rails when upgrading; migration `20261115000000` adds goals without changing existing records. No new gems or asset build are required. See [Checkpoint 5 requirements and validation](docs/checkpoint-5-deliverable.md).
+
+**Update your existing EC2 deployment:** follow [Checkpoint 5 EC2 update instructions](docs/checkpoint-5-ec2-update.md), including Windows PowerShell packaging/upload, production migration/restart commands, backup, verification, and recovery.
 
 ## Finance tracking (Checkpoint 4)
 
@@ -67,7 +78,7 @@ For an existing installation, install dependencies and run `bundle exec rails db
 
 The Checkpoint 2 tests cover note CRUD, invalid forms and retained drafts, owner-only access, forged assignments, HTML escaping, folder/category management, note preservation on group deletion, search/filter combinations, literal wildcards, and pagination.
 
-Checkpoint 4 was validated on Windows with Ruby 4.0.6 and PostgreSQL 16.4: 54 tests and 634 assertions passed, along with migration preservation and eager loading checks. See the [Checkpoint 4 deliverable](docs/checkpoint-4-deliverable.md) for details. Browser testing and live EC2 verification should follow the deployment checklist.
+Checkpoint 5 was validated in Ubuntu/WSL with Ruby 3.3.8 and PostgreSQL 18: **62 tests and 737 assertions passed**, along with migration preservation/rollback/reapplication, eager loading, and syntax checks. See the [Checkpoint 5 deliverable](docs/checkpoint-5-deliverable.md) for details. Browser testing and live EC2 verification should follow the deployment checklist.
 
 ## Manual setup and tests
 

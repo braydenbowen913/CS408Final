@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_11_08_000000) do
+ActiveRecord::Schema[7.2].define(version: 2026_11_15_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -63,6 +63,24 @@ ActiveRecord::Schema[7.2].define(version: 2026_11_08_000000) do
     t.datetime "updated_at", null: false
     t.index ["user_id", "name"], name: "index_folders_on_user_id_and_name", unique: true
     t.index ["user_id"], name: "index_folders_on_user_id"
+  end
+
+  create_table "goals", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "title", null: false
+    t.text "description"
+    t.string "category", null: false
+    t.decimal "starting_value", precision: 14, scale: 2, null: false
+    t.decimal "current_value", precision: 14, scale: 2, null: false
+    t.decimal "target_value", precision: 14, scale: 2, null: false
+    t.string "unit", null: false
+    t.date "deadline"
+    t.boolean "completed", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_goals_on_user_id"
+    t.check_constraint "category::text = ANY (ARRAY['fitness'::character varying, 'financial'::character varying, 'academic'::character varying, 'personal'::character varying]::text[])", name: "goals_valid_category"
+    t.check_constraint "starting_value <> target_value", name: "goals_distinct_target"
   end
 
   create_table "notes", force: :cascade do |t|
@@ -142,6 +160,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_11_08_000000) do
   add_foreign_key "exercises", "users"
   add_foreign_key "financial_accounts", "users"
   add_foreign_key "folders", "users"
+  add_foreign_key "goals", "users"
   add_foreign_key "notes", "categories", on_delete: :nullify
   add_foreign_key "notes", "folders", on_delete: :nullify
   add_foreign_key "notes", "users"

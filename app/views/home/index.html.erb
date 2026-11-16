@@ -15,9 +15,9 @@
 <section aria-labelledby="workspace-heading">
   <h2 id="workspace-heading" class="h4 mb-4">One workspace, taking shape</h2>
   <div class="row g-3">
-    <% { "Notes" => "Write, organize, and search your private notes.", "Fitness" => "Record workouts, sets, reps, and weight.", "Finances" => "Track accounts, income, expenses, and balances.", "Goals" => "A place for measurable ambitions, coming soon." }.each do |name, description| %>
+    <% { "Notes" => "Write, organize, and search your private notes.", "Fitness" => "Record workouts, sets, reps, and weight.", "Finances" => "Track accounts, income, expenses, and balances.", "Goals" => "Set measurable goals and follow your progress." }.each do |name, description| %>
       <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body p-4">
-        <span class="badge text-bg-light mb-3"><%= name == "Goals" ? "Planned" : "Available" %></span><h3 class="h5"><%= name %></h3><p class="text-secondary mb-0"><%= description %></p>
+        <span class="badge text-bg-light mb-3">Available</span><h3 class="h5"><%= name %></h3><p class="text-secondary mb-0"><%= description %></p>
       </div></div></div>
     <% end %>
   </div>
