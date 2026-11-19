@@ -13,7 +13,7 @@ done
 shift "$((OPTIND - 1))"
 [[ $# -eq 0 && -n "$HOST" ]] || usage
 [[ "$HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]] || { echo "ERROR: Invalid host." >&2; exit 1; }
-for tool in ruby bundle ssh rsync curl; do
+for tool in ruby bundle ssh scp rsync curl; do
     command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: Missing $tool; see README.md." >&2; exit 1; }
 done
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -28,7 +28,27 @@ bundle config set --local path vendor/bundle
 bundle install
 RAILS_ENV=test bundle exec rails db:create db:prepare
 bundle exec rails test
+bundle exec rails zeitwerk:check
 printf -v SSH_COMMAND '%q ' ssh "${SSH_OPTS[@]}"
+echo "Backing up the running deployment before changing source..."
+scp "${SSH_OPTS[@]}" deploy/backup-database.rb "$TARGET:nexus-backup-database.rb"
+ssh "${SSH_OPTS[@]}" "$TARGET" 'bash -se' <<'BACKUP'
+set -euo pipefail
+cd /opt/nexus
+backup_dir="$HOME/nexus-backups/$(date -u +%Y%m%dT%H%M%SZ)"
+mkdir -p "$backup_dir"
+chmod 700 "$backup_dir"
+sudo systemctl stop nexus
+# If backup fails before source changes, bring the existing version back online.
+trap 'sudo systemctl start nexus' EXIT
+sudo bash -c 'set -a; source /etc/nexus.env; set +a; export RAILS_ENV=production NEXUS_DATABASE_BACKUP="$1/database.dump"; umask 077; cd /opt/nexus; exec runuser -u ubuntu --preserve-environment -- /usr/bin/bundle exec rails runner /home/ubuntu/nexus-backup-database.rb' bash "$backup_dir"
+pg_restore --list "$backup_dir/database.dump" >/dev/null
+tar --exclude=./vendor --exclude=./log --exclude=./tmp --exclude=./.git -czf "$backup_dir/source.tar.gz" -C /opt/nexus .
+chmod 600 "$backup_dir/source.tar.gz"
+printf 'Backup saved in %s\n' "$backup_dir"
+trap - EXIT
+BACKUP
+trap 'echo "ERROR: Deployment interrupted after backup. Nexus may be stopped; recover using the backup path printed above." >&2' ERR
 echo "Copying source to $TARGET:/opt/nexus..."
 rsync -az --delete \
     --exclude='.git/' --exclude='.bundle/' --exclude='vendor/' \
@@ -45,6 +65,7 @@ bundle install
 mkdir -p log tmp/pids
 # Load the root-readable service environment only for database preparation.
 sudo bash -c 'set -a; source /etc/nexus.env; set +a; export RAILS_ENV=production; cd /opt/nexus; exec runuser -u ubuntu --preserve-environment -- /usr/bin/bundle exec rails db:prepare'
+sudo bash -c 'set -a; source /etc/nexus.env; set +a; export RAILS_ENV=production; cd /opt/nexus; exec runuser -u ubuntu --preserve-environment -- /usr/bin/bundle exec rails zeitwerk:check'
 sudo systemctl restart nexus
 sudo systemctl is-active --quiet nexus
 REMOTE

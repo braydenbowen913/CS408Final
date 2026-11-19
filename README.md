@@ -1,6 +1,14 @@
-# Nexus — Checkpoint 5
+# Nexus — Checkpoint 6
 
-Ruby on Rails 7.2 personal productivity workspace for CS408. Checkpoint 5 adds private goals, progress calculations, integrated dashboard widgets, fitness and finance charts, and improved Bootstrap styling. Notes, fitness, and finance tracking from earlier checkpoints remain available. Global workspace search and uploads belong to later checkpoints.
+Ruby on Rails 7.2 personal productivity workspace for CS408. Checkpoint 5 adds private goals, progress calculations, integrated dashboard widgets, fitness and finance charts, and improved Bootstrap styling. Notes, fitness, and finance tracking from earlier checkpoints remain available. Checkpoint 6 adds global workspace search and verified EC2 deployment/startup automation. Optional uploads, S3, and HTTPS are outside the agreed scope.
+
+## Global search and deployment (Checkpoint 6)
+
+Choose **Search** in the header to search your notes, folders/categories, workouts, exercises, financial accounts, transactions/categories, and goals at `/search`. Combine a literal case-insensitive text query with a content-type filter; results are paginated at 20 items and link to the matching records. A blank query browses recent workspace items. All results belong only to the signed-in user.
+
+Notes search with folder/category filters remains at `/notes/search`. Existing `/search` bookmarks with those filters redirect there. No new gems, migrations, or asset build are required.
+
+See [Checkpoint 6 requirements and validation](docs/checkpoint-6-deliverable.md) and [EC2 update, reboot, and recovery instructions](docs/checkpoint-6-ec2-update.md). The deployment helper now creates restricted database/source backups before changing server source.
 
 ## Goals and integrated dashboard (Checkpoint 5)
 
@@ -11,7 +19,7 @@ Ruby on Rails 7.2 personal productivity workspace for CS408. Checkpoint 5 adds p
 
 Run `bundle exec rails db:prepare` and restart Rails when upgrading; migration `20261115000000` adds goals without changing existing records. No new gems or asset build are required. See [Checkpoint 5 requirements and validation](docs/checkpoint-5-deliverable.md).
 
-**Update your existing EC2 deployment:** follow [Checkpoint 5 EC2 update instructions](docs/checkpoint-5-ec2-update.md), including Windows PowerShell packaging/upload, production migration/restart commands, backup, verification, and recovery.
+**Update your existing EC2 deployment:** follow [Checkpoint 6 EC2 update instructions](docs/checkpoint-6-ec2-update.md), including Windows PowerShell packaging/upload, production migration/restart commands, backup, verification, and recovery.
 
 ## Finance tracking (Checkpoint 4)
 
@@ -42,7 +50,7 @@ All fitness routes require login. Workouts and exercises belong to the signed-in
 
 The additive migration creates `exercises`, `workouts`, `workout_exercises`, and `exercise_sets`. Run `bundle exec rails db:prepare` before restarting an existing installation; startup and deployment scripts already do this.
 
-**Updating your existing EC2 instance:** follow [Checkpoint 3 EC2 update commands](docs/checkpoint-3-ec2-update.md) for validation, database/source backup, Ubuntu/WSL deployment or Windows PowerShell upload, production migrations, restart, verification, and recovery. No new server setup is needed. See [Checkpoint 3 requirements and evidence](docs/checkpoint-3-deliverable.md).
+**Updating your existing EC2 instance:** follow [Checkpoint 6 EC2 update commands](docs/checkpoint-6-ec2-update.md) for validation, database/source backup, Ubuntu/WSL deployment or Windows PowerShell upload, production migrations, restart, verification, and recovery. No new server setup is needed. See [Checkpoint 3 requirements and evidence](docs/checkpoint-3-deliverable.md).
 
 ## Start from a fresh clone
 
@@ -78,7 +86,7 @@ For an existing installation, install dependencies and run `bundle exec rails db
 
 The Checkpoint 2 tests cover note CRUD, invalid forms and retained drafts, owner-only access, forged assignments, HTML escaping, folder/category management, note preservation on group deletion, search/filter combinations, literal wildcards, and pagination.
 
-Checkpoint 5 was validated in Ubuntu/WSL with Ruby 3.3.8 and PostgreSQL 18: **62 tests and 737 assertions passed**, along with migration preservation/rollback/reapplication, eager loading, and syntax checks. See the [Checkpoint 5 deliverable](docs/checkpoint-5-deliverable.md) for details. Browser testing and live EC2 verification should follow the deployment checklist.
+Checkpoint 6 was validated in Ubuntu/WSL with Ruby 3.3.8 and PostgreSQL 18: **70 tests and 855 assertions passed**, along with eager loading and deployment-script syntax checks. See the [Checkpoint 6 deliverable](docs/checkpoint-6-deliverable.md) for implementation and deployment/reboot evidence.
 
 ## Manual setup and tests
 
@@ -100,7 +108,7 @@ For an existing PostgreSQL server, use `PGHOST`, `PGPORT`, `PGUSER`, and `PGPASS
 
 ## Server configuration script
 
-The EC2 instance already exists. **No instance creation or live deployment is part of this checkpoint's implementation.** The repository includes scripts ready to use when server setup or deployment is requested.
+The existing EC2 instance uses the configuration below. Checkpoint 6 includes updating it and verifying automatic startup after a real reboot; no new instance is created.
 
 `deploy/setup-ec2.sh` supports Ubuntu 24.04 with the standard `ubuntu` user. It installs Ruby/Bundler, PostgreSQL, Git, Nginx and build dependencies; creates `/opt/nexus` and a local PostgreSQL production database owned by `ubuntu`; configures Nginx/Puma and systemd; and enables services at boot. PostgreSQL uses local peer authentication. Rails secrets are generated in root-readable `/etc/nexus.env` and preserved on repeat runs. The application first starts after code is deployed.
 
@@ -114,10 +122,10 @@ sudo bash deploy/setup-ec2.sh
 
 The security group needs TCP 80 for web traffic and 22 from your IP for SSH. Puma binds to loopback, so port 3000 needs no public rule.
 
-The existing `deploy/deploy.sh` helper requires Linux/WSL, local Ruby, PostgreSQL test access, OpenSSH, rsync and curl. It runs local tests, mirrors source (including deletion of remotely removed source files), installs server gems, prepares the production database, restarts Nexus, and checks `/api/health`:
+The existing `deploy/deploy.sh` helper requires Linux/WSL, local Ruby, PostgreSQL test access, OpenSSH, rsync and curl. It runs local tests and eager loading, stops writes, creates database/source backups, mirrors source (including deletion of remotely removed source files), installs server gems, prepares the production database, restarts Nexus, and checks `/api/health`:
 
 ```bash
 ./deploy/deploy.sh -h <PUBLIC-IP> -i ~/keys/mykey.pem
 ```
 
-It preserves server gems, runtime files, and secrets. Do not run deployment until you intend to update the server. Live deployment, reboot verification, HTTPS, and other Checkpoint 6 work remain outside this implementation.
+It preserves server gems, runtime files, and secrets. Do not run deployment until you intend to update the server. See the Checkpoint 6 deliverable for live deployment and reboot verification results. Optional Active Storage, S3, and HTTPS remain outside scope.

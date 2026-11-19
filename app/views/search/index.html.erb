@@ -1,0 +1,30 @@
+<% content_for :title, "Search workspace" %>
+<p class="eyebrow">Find your next step</p><h1>Search workspace</h1>
+<p class="text-secondary">Search notes, fitness, finances, goals, and your organization lists. Leave the search blank to browse recent items.</p>
+<div class="card mb-4"><div class="card-body p-4">
+  <%= form_with url: search_path, method: :get, local: true do |form| %>
+    <div class="row g-3 align-items-end">
+      <div class="col-md-6"><%= form.label :q, "Search text", class: "form-label" %><%= form.search_field :q, value: @query, maxlength: 200, class: "form-control", placeholder: "What are you looking for?" %></div>
+      <div class="col-md-3"><%= form.label :type, "Content type", class: "form-label" %><%= form.select :type, [["All content", "all"]] + WorkspaceSearch::TYPES.map { |key, values| [values.first, key] }, { selected: @type }, class: "form-select" %></div>
+      <div class="col-md-3 d-flex flex-wrap gap-2"><%= form.submit "Search", class: "btn btn-primary" %><%= link_to "Clear", search_path, class: "btn btn-outline-secondary" %></div>
+    </div>
+  <% end %>
+  <%= link_to "Search notes by folder or category", notes_search_path, class: "d-inline-block mt-3" %>
+</div></div>
+<% if @error %><p class="alert alert-danger" role="alert"><%= @error %></p><% end %>
+<p class="text-secondary" role="status"><%= pluralize(@total, "result") %><%= " matching your search" if @query.present? %></p>
+<% if @results.empty? && !@error %><div class="card"><div class="card-body p-4"><h2 class="h5">No results found</h2><p class="mb-0">Try a different search term or content type, or clear the filters.</p></div></div><% end %>
+<% @results.each do |result| %>
+  <article class="card mb-3"><div class="card-body p-4">
+    <span class="badge text-bg-light mb-2"><%= WorkspaceSearch::TYPES.fetch(result.fetch("kind")).first %></span>
+    <h2 class="h5 text-break"><%= link_to result.fetch("title"), search_result_path(result) %></h2>
+    <p class="text-secondary text-break mb-0"><%= truncate(result.fetch("excerpt"), length: 200) %></p>
+  </div></article>
+<% end %>
+<% if @page > 1 || @page * WorkspaceSearch::PER_PAGE < @total %>
+  <nav aria-label="Search pages" class="d-flex flex-wrap gap-3 mt-4">
+    <%= link_to "Previous", search_path(q: @query, type: @type, page: @page - 1), class: "btn btn-outline-secondary" if @page > 1 %>
+    <span class="align-self-center">Page <%= @page %></span>
+    <%= link_to "Next", search_path(q: @query, type: @type, page: @page + 1), class: "btn btn-outline-secondary" if @page * WorkspaceSearch::PER_PAGE < @total %>
+  </nav>
+<% end %>

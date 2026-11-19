@@ -6,9 +6,10 @@ Rails.application.routes.draw do
   resources :transaction_categories, except: [:show, :new]
   resources :workouts
   resources :exercises, except: [:show, :new]
+  get "/notes/search", to: "notes#search", as: :notes_search
   resources :notes
   resources :folders, :categories, except: [:show, :new]
-  get "/search", to: "notes#search", as: :search
+  get "/search", to: "search#index", as: :search
   root "home#index"
   get "/api/health", to: "home#health"
   get "/signup", to: "registrations#new", as: :signup

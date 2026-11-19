@@ -90,29 +90,29 @@ class NotesTest < ActionDispatch::IntegrationTest
     found = @user.notes.create!(title: "BIOLOGY", content: "Read chapter", folder: @folder, category: @category)
     @user.notes.create!(title: "Unrelated", content: "No match", folder: @folder)
     @user.notes.create!(title: "Biology elsewhere")
-    get search_path, params: { q: "biology", folder_id: @folder.id, category_id: @category.id }
+    get notes_search_path, params: { q: "biology", folder_id: @folder.id, category_id: @category.id }
     assert_response :success
     assert_select "h1", "Search notes"
     assert_select "article h2 a", count: 1, text: found.title
     assert_select "option[selected]", text: @folder.name
-    get search_path, params: { q: "CHAPTER" }
+    get notes_search_path, params: { q: "CHAPTER" }
     assert_select "article h2 a", count: 1, text: found.title
-    get search_path, params: { q: "Secret" }
+    get notes_search_path, params: { q: "Secret" }
     assert_select "h2", "No notes found"
     assert_not_includes response.body, @other_note.title
     assert_not_includes response.body, @other_folder.name
     assert_not_includes response.body, @other_category.name
-    get search_path, params: { q: "   " }
+    get notes_search_path, params: { q: "   " }
     assert_select "article", count: 3
     get notes_path, params: { folder_id: @folder.id }
     assert_select "article", count: 2
-    assert_raises(ActiveRecord::RecordNotFound) { get search_path, params: { folder_id: @other_folder.id } }
+    assert_raises(ActiveRecord::RecordNotFound) { get notes_search_path, params: { folder_id: @other_folder.id } }
     assert_raises(ActiveRecord::RecordNotFound) { get notes_path, params: { category_id: @other_category.id } }
   end
 
   test "pagination keeps search filters" do
     21.times { |i| @user.notes.create!(title: "Lecture #{i}", folder: @folder, category: @category) }
-    get search_path, params: { q: "Lecture", folder_id: @folder.id, category_id: @category.id }
+    get notes_search_path, params: { q: "Lecture", folder_id: @folder.id, category_id: @category.id }
     assert_select "article", count: 20
     next_url = css_select("nav[aria-label='Notes pages'] a").find { |link| link.text == "Next" }["href"]
     get next_url
@@ -140,7 +140,7 @@ class NotesTest < ActionDispatch::IntegrationTest
     note = @user.notes.create!(title: "Private")
     [[:get, notes_path], [:get, new_note_path], [:post, notes_path], [:get, note_path(note)],
      [:get, edit_note_path(note)], [:patch, note_path(note)], [:delete, note_path(note)],
-     [:get, search_path], [:get, folders_path], [:post, folders_path], [:get, edit_folder_path(@folder)],
+     [:get, notes_search_path], [:get, folders_path], [:post, folders_path], [:get, edit_folder_path(@folder)],
      [:patch, folder_path(@folder)], [:delete, folder_path(@folder)], [:get, categories_path],
      [:post, categories_path], [:get, edit_category_path(@category)], [:patch, category_path(@category)],
      [:delete, category_path(@category)]].each do |method, path|

@@ -7,7 +7,7 @@
   <aside class="col-lg-3">
     <nav class="card" aria-label="Notes navigation"><div class="card-body">
       <%= link_to "All notes", notes_path, class: "d-block mb-3" %>
-      <%= link_to "Search notes", search_path, class: "d-block mb-3" %>
+      <%= link_to "Search notes", notes_search_path, class: "d-block mb-3" %>
       <div class="d-flex justify-content-between gap-2"><h2 class="h6">Folders</h2><%= link_to "Manage folders", folders_path, class: "small" %></div>
       <ul class="list-unstyled mb-4"><% @folders.each do |folder| %><li class="my-2 text-break"><%= link_to folder.name, notes_path(folder_id: folder.id) %></li><% end %></ul>
       <div class="d-flex justify-content-between gap-2"><h2 class="h6">Categories</h2><%= link_to "Manage categories", categories_path, class: "small" %></div>
@@ -16,12 +16,12 @@
   </aside>
   <section class="col-lg-9" aria-label="Notes list">
     <div class="card mb-4"><div class="card-body">
-      <%= form_with url: @search_page ? search_path : notes_path, method: :get, local: true do |form| %>
+      <%= form_with url: @search_page ? notes_search_path : notes_path, method: :get, local: true do |form| %>
         <div class="mb-3"><%= form.label :q, "Search title or content", class: "form-label" %><%= form.search_field :q, value: @query, class: "form-control", placeholder: "What are you looking for?" %></div>
         <div class="row g-3 align-items-end">
           <div class="col-md-4"><%= form.label :folder_id, "Folder", class: "form-label" %><%= form.collection_select :folder_id, @folders, :id, :name, { include_blank: "All folders", selected: @folder&.id }, class: "form-select" %></div>
           <div class="col-md-4"><%= form.label :category_id, "Category", class: "form-label" %><%= form.collection_select :category_id, @categories, :id, :name, { include_blank: "All categories", selected: @category&.id }, class: "form-select" %></div>
-          <div class="col-md-4 d-flex gap-2"><%= form.submit "Search", class: "btn btn-primary" %><%= link_to "Clear", @search_page ? search_path : notes_path, class: "btn btn-outline-secondary" %></div>
+          <div class="col-md-4 d-flex gap-2"><%= form.submit "Search", class: "btn btn-primary" %><%= link_to "Clear", @search_page ? notes_search_path : notes_path, class: "btn btn-outline-secondary" %></div>
         </div>
       <% end %>
     </div></div>
