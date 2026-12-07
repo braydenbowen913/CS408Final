@@ -1,6 +1,19 @@
-# Nexus — Checkpoint 6
+# Nexus — Checkpoint 7
 
-Ruby on Rails 7.2 personal productivity workspace for CS408. Checkpoint 5 adds private goals, progress calculations, integrated dashboard widgets, fitness and finance charts, and improved Bootstrap styling. Notes, fitness, and finance tracking from earlier checkpoints remain available. Checkpoint 6 adds global workspace search and verified EC2 deployment/startup automation. Optional uploads, S3, and HTTPS are outside the agreed scope.
+Ruby on Rails 7.2 personal productivity workspace for CS408. The final application brings together private notes, fitness tracking, finances, measurable goals, dashboard charts, global search, and account settings. Checkpoint 7 completes profile editing, refines navigation/mobile layouts, fixes setup/deployment edge cases, and adds browser workflows and isolated script checks. Optional extra features, uploads, S3, and HTTPS remain outside the agreed scope.
+
+## Final application (Checkpoint 7)
+
+- Choose **Account** to edit your username/email or optionally change your password. Your current password is required for every save; blank new-password fields preserve the existing password.
+- Navigation highlights the current module. Core pages are checked at desktop and narrow mobile widths; browser tests verify both dashboard charts initialize.
+- No new migration or production gem is needed. Chrome/Capybara/Selenium are used only for system tests; deployments exclude development/test gems.
+- Root-mode local startup and first-deployment backup handling are corrected. Production logs use `info` level to avoid SQL debug logging of private record contents and literal searches.
+
+See [Checkpoint 7 requirements and validation](docs/checkpoint-7-deliverable.md) and [final EC2 update/reboot/recovery instructions](docs/checkpoint-7-ec2-update.md).
+
+Final verification: **75 model/integration tests (996 assertions)** and **3 Chrome system tests (57 assertions)** passed, along with script checks, eager loading, and production checks before/after a real EC2 reboot. See the [final deployment record](docs/checkpoint-7-deployment.md) and [desktop/mobile browser evidence](docs/checkpoint-7-deliverable.md#browser-evidence).
+
+With your local test database configured, run `bundle exec rails test`, `bundle exec rails test:system` (Chrome required), `bundle exec rails zeitwerk:check`, and `sudo bash test/scripts/deployment_test.sh`. The script checks use mocked system/network commands and temporary paths.
 
 ## Global search and deployment (Checkpoint 6)
 
@@ -78,7 +91,7 @@ After logging in, choose **Notes** in the header or **Open notes** on the dashbo
 - `/notes/:id`: read a note, open its editor, or expand the delete section to permanently remove it.
 - `/notes/:id/edit`: edit and explicitly save; there is no autosave or rich-text/HTML editor.
 - `/folders` and `/categories`: create and rename your flat organization lists. Deleting either keeps its notes and clears only that assignment.
-- `/search`: case-insensitive title/content search, optionally combined with folder and category filters. A blank query lists all your notes; `%` and `_` are treated literally. This searches notes only.
+- `/notes/search`: case-insensitive title/content search, optionally combined with folder and category filters. A blank query lists all your notes; `%` and `_` are treated literally. `/search` provides global workspace search.
 
 Every notes, folder, category, and search route requires login. Lookups and results are scoped to the signed-in account, and notes cannot be assigned another user's folder or category. User-supplied text is escaped when rendered; note text and search terms are filtered from Rails parameter logs.
 

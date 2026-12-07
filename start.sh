@@ -22,7 +22,9 @@ if [[ -z "${DATABASE_URL:-}" ]]; then
     fi
     # Local peer authentication lets the developer use PostgreSQL without a stored password.
     LOCAL_USER="$(id -un)"
-    "${SUDO[@]}" -u postgres psql -v ON_ERROR_STOP=1 -v role="$LOCAL_USER" <<'SQL'
+    POSTGRES_RUN=(sudo -u postgres)
+    if [[ $EUID -eq 0 ]]; then POSTGRES_RUN=(runuser -u postgres --); fi
+    "${POSTGRES_RUN[@]}" psql -v ON_ERROR_STOP=1 -v role="$LOCAL_USER" <<'SQL'
 SELECT format('CREATE ROLE %I LOGIN CREATEDB', :'role')
 WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'role') \gexec
 SQL

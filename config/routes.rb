@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  resource :profile, only: [:edit, :update]
   resources :goals
   get '/finances', to: 'finances#show', as: :finances
   resources :financial_accounts

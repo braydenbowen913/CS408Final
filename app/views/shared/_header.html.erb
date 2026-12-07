@@ -2,15 +2,16 @@
 <header class="bg-white border-bottom">
   <nav class="navbar container d-flex flex-wrap gap-3 py-3" aria-label="Main navigation">
     <%= link_to "NEXUS", root_path, class: "navbar-brand" %>
-    <div class="d-flex flex-wrap align-items-center gap-3">
+    <div class="d-flex flex-wrap align-items-center gap-2">
       <%= link_to "Home", root_path, class: "nav-link" %>
       <% if current_user %>
-        <%= link_to "Dashboard", dashboard_path, class: "nav-link" %>
-        <%= link_to "Notes", notes_path, class: "nav-link" %>
-        <%= link_to "Fitness", workouts_path, class: "nav-link" %>
-        <%= link_to "Finances", finances_path, class: "nav-link" %>
-        <%= link_to "Goals", goals_path, class: "nav-link" %>
-        <%= link_to "Search", search_path, class: "nav-link" %>
+        <%= workspace_link "Dashboard", dashboard_path, active: controller_name == "dashboard" %>
+        <%= workspace_link "Notes", notes_path, active: %w[notes folders categories].include?(controller_name) %>
+        <%= workspace_link "Fitness", workouts_path, active: %w[workouts exercises].include?(controller_name) %>
+        <%= workspace_link "Finances", finances_path, active: %w[finances financial_accounts financial_transactions transaction_categories].include?(controller_name) %>
+        <%= workspace_link "Goals", goals_path, active: controller_name == "goals" %>
+        <%= workspace_link "Search", search_path, active: controller_name == "search" %>
+        <%= workspace_link "Account", edit_profile_path, active: controller_name == "profiles" %>
         <%= button_to "Log out", logout_path, method: :delete, class: "btn btn-outline-secondary" %>
       <% else %>
         <%= link_to "Log in", login_path, class: "nav-link" %>

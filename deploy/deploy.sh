@@ -35,6 +35,16 @@ scp "${SSH_OPTS[@]}" deploy/backup-database.rb "$TARGET:nexus-backup-database.rb
 ssh "${SSH_OPTS[@]}" "$TARGET" 'bash -se' <<'BACKUP'
 set -euo pipefail
 cd /opt/nexus
+if [[ ! -f config/application.rb ]]; then
+    # A freshly prepared server has no prior application and an empty local DB.
+    # Refuse to skip a backup if it already contains data or uses an external DB.
+    if sudo grep -q '^DATABASE_URL=' /etc/nexus.env || [[ "$(sudo -u postgres psql -d nexus_production -Atc "SELECT count(*) FROM pg_tables WHERE schemaname='public'")" != 0 ]]; then
+        echo "ERROR: No prior application source, but the database needs a manual backup before first deployment." >&2
+        exit 1
+    fi
+    echo "First deployment: no previous application or populated database to back up."
+    exit 0
+fi
 backup_dir="$HOME/nexus-backups/$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$backup_dir"
 chmod 700 "$backup_dir"
@@ -61,6 +71,7 @@ ssh "${SSH_OPTS[@]}" "$TARGET" 'bash -se' <<'REMOTE'
 set -euo pipefail
 cd /opt/nexus
 bundle config set --local path vendor/bundle
+bundle config set --local without 'development test'
 bundle install
 mkdir -p log tmp/pids
 # Load the root-readable service environment only for database preparation.

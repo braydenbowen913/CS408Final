@@ -2,7 +2,7 @@
 <section class="hero">
   <p class="eyebrow">A little more organized. A lot more focused.</p>
   <h1>Your life, with room to think.</h1>
-  <p class="lead text-secondary mt-4 col-lg-8">Welcome to Nexus, the beginning of your personal productivity workspace. Create an account and make space for what matters.</p>
+  <p class="lead text-secondary mt-4 col-lg-8">Bring your notes, workouts, finances, and goals together in one private workspace. Make space for what matters.</p>
   <div class="d-flex flex-wrap gap-3 mt-4">
     <% if current_user %>
       <%= link_to "Open your dashboard", dashboard_path, class: "btn btn-primary btn-lg" %>
@@ -13,7 +13,7 @@
   </div>
 </section>
 <section aria-labelledby="workspace-heading">
-  <h2 id="workspace-heading" class="h4 mb-4">One workspace, taking shape</h2>
+  <h2 id="workspace-heading" class="h4 mb-4">One workspace for your everyday progress</h2>
   <div class="row g-3">
     <% { "Notes" => "Write, organize, and search your private notes.", "Fitness" => "Record workouts, sets, reps, and weight.", "Finances" => "Track accounts, income, expenses, and balances.", "Goals" => "Set measurable goals and follow your progress." }.each do |name, description| %>
       <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body p-4">

@@ -35,4 +35,8 @@ jobs:
         env:
           RAILS_ENV: test
       - run: bundle exec rails test
+      - name: Browser workflow tests
+        run: bundle exec rails test:system
+      - name: Isolated deployment script checks
+        run: sudo bash test/scripts/deployment_test.sh
       - run: bundle exec rails zeitwerk:check
