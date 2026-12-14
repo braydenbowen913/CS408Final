@@ -8,7 +8,7 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "nav a[href=?]", signup_path
     assert_select "nav a[href=?]", login_path
     assert_select "link[href*='bootstrap']"
-    assert_select "footer", /Nexus/
+    assert_select "footer", count: 1, text: /Your space to build better habits\./
   end
 
   test "health endpoint returns JSON success" do
